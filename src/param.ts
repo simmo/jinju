@@ -111,8 +111,9 @@ export abstract class Param<T = unknown, V = unknown> {
 	 */
 	get defaultValue(): unknown {
 		if (!this.state.hasDefault) return undefined;
-		// A new list each time, so a `run` that changes it can't change the default.
-		return this.state.multiple ? [...this.defaults] : this.defaults[0];
+		// New arrays each time, so a `run` that changes one can't change the default.
+		const values = this.defaults.map((value) => (Array.isArray(value) ? [...value] : value));
+		return this.state.multiple ? values : values[0];
 	}
 
 	/** Parses raw input strings into the param's final value, applying modifiers. */

@@ -107,6 +107,16 @@ describe('resolve', () => {
 		expect(await resolve(param, [])).toEqual({ ok: true, value: ['a'] });
 	});
 
+	test('an array default is copied each time', async () => {
+		const pair = flag.entry(d).default(['mode', 'fast']);
+		const first = await resolve(pair, []);
+		if (first.ok) (first.value as string[])[1] = 'mutated';
+		expect(await resolve(pair, [])).toEqual({ ok: true, value: ['mode', 'fast'] });
+		const all = await resolve(pair.multiple(), []);
+		if (all.ok) (all.value as string[][])[0]![1] = 'mutated';
+		expect(await resolve(pair.multiple(), [])).toEqual({ ok: true, value: [['mode', 'fast']] });
+	});
+
 	test('singular flags reject repeats', async () => {
 		const result = await resolve(flag.string(d), ['a', 'b']);
 		expect(result.ok || result.errors[0]!.message).toBe('--x can only be provided once');
