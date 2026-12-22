@@ -29,7 +29,7 @@ interface ProgramConfig<T extends CommandTree = CommandTree> {
 	stdout?: (text: string) => void;
 	stderr?: (text: string) => void;
 	exit?: (code: number) => void;
-	signals?: readonly NodeJS.Signals[];
+	signals?: readonly Exclude<NodeJS.Signals, 'SIGKILL' | 'SIGSTOP'>[];
 }
 ```
 
@@ -83,9 +83,9 @@ run(argv?: readonly string[], options?: RunOptions): Promise<number>;
 
 Parses `argv`, routes it to a command and runs it. `argv` defaults to `process.argv.slice(2)`; pass it yourself to run with other input, e.g. `app.run(['build', '--watch'])`.
 
-Resolves to the exit code, which it also passes to `exit` (by default, setting `process.exitCode`). Help, `--version` and errors are written to `stdout` or `stderr`. It rejects only when a `run` handler throws an error that isn't a `JinjuError`, or the abort error of a cancelled run.
+Resolves to the exit code, which it also passes to `exit` (by default, setting `process.exitCode`). Help, `--version` and errors are written to `stdout` or `stderr`. It rejects only when a `run` handler throws, but not for a `JinjuError`, which is reported with exit code `1`, or for the abort error of a cancelled run, which resolves to the cancelled exit code.
 
-While the command runs, the program listens for the `signals` in its config. The first one aborts the command's `signal`, and the run exits with `128` plus the signal's number (`130` for `SIGINT`), unless `run` returns an exit code. Listening then stops, so a second signal gets Node's default handling, unless something else in the app also listens for it.
+While the command runs, the program listens for the `signals` in its config. The first one aborts the command's `signal`, and the run exits with `128` plus the signal's number (`130` for `SIGINT`), unless `run` returns an exit code. Listening stops once the run is cancelled, whether by a process signal or by `options.signal`, so a later signal gets Node's default handling, unless something else in the app also listens for it.
 
 ### `help(path?)`
 

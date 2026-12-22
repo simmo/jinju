@@ -976,6 +976,24 @@ describe('cancellation', () => {
 		).toBe(130);
 	});
 
+	test('listening stops when an outside signal cancels first', async () => {
+		const before = listeners();
+		const counts: number[][] = [];
+		const count = () => void counts.push(listeners());
+		await cancelled(waiting(count), new AbortController());
+		const { program } = setup({ commands: { x: command({ description: 'x', run: count }) } });
+		expect(await program.run(['x'], { signal: AbortSignal.abort() })).toBe(130);
+		expect(counts).toEqual([before, before]);
+	});
+
+	test("signals that can't be listened for are type errors", () => {
+		const commands = {};
+		// @ts-expect-error SIGKILL can't be listened for
+		setup({ commands, signals: ['SIGKILL'] });
+		// @ts-expect-error SIGSTOP can't be listened for
+		setup({ commands, signals: ['SIGSTOP'] });
+	});
+
 	test('signals: [] leaves process signals alone', async () => {
 		const before = listeners();
 		const seen: number[][] = [];
