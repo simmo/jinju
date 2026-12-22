@@ -142,6 +142,7 @@ const summary = (node: Node) => ({
 	path: node.path,
 	runnable: node.command !== undefined,
 	group: childNodes(node).length > 0,
+	...deprecation(node.command?.config.deprecated),
 });
 
 const commandsBelow = (node: Node, seen = new Set<Node>()): Command[] => {
@@ -394,7 +395,6 @@ export class Program {
 				name,
 				aliases: command?.config.aliases ?? [],
 				hidden: command?.config.hidden ?? false,
-				...deprecation(command?.config.deprecated),
 				dynamic: false,
 			});
 		}

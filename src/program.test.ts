@@ -1088,4 +1088,13 @@ describe('deprecation', () => {
 	test('help lists deprecated commands', () => {
 		expect(program.help()).toContain('sync  Sync (deprecated)');
 	});
+
+	test('help marks a dynamic segment whose command is deprecated', () => {
+		const project = arg.string({ name: 'project', description: 'Project' }).required();
+		const open = command({ description: 'x', deprecated: true, args: [project], run: () => {} });
+		const page = (segment: AnyCommand | { $: AnyCommand }) =>
+			setup({ commands: { ':project': segment } }).program.help();
+		expect(page(open)).toContain('<project>  Project (deprecated)');
+		expect(page({ $: open })).toContain('<project>  Project (deprecated)');
+	});
 });
